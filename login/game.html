@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日和小食堂</title>
+<style>
+:root{--ink:#2e3d32;--muted:#687164;--green:#315b43;--sage:#e8eddd;--cream:#fffaf0;--line:#ded8c6;--rust:#a85231;--gold:#ead4a3}
+*{box-sizing:border-box}body{margin:0;background:#f5efdf;color:var(--ink);font:16px/1.55 "Microsoft JhengHei",system-ui,sans-serif}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #aa6437;outline-offset:2px}button:disabled{opacity:.46;cursor:default}header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--cream);border-bottom:1px solid var(--line);padding:13px max(18px,calc((100% - 1120px)/2));position:sticky;top:0;z-index:2}.brand{font-weight:900;letter-spacing:.08em}.brand b{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:50%;background:var(--green);color:#fff5dc}.head-actions{display:flex;gap:8px}.wrap{max-width:1120px;margin:auto;padding:25px 18px 45px}h1,h2{font-family:"Noto Serif TC","PMingLiU",serif;line-height:1.15;margin:0}h1{font-size:clamp(3rem,8vw,6.5rem)}h2{font-size:clamp(1.8rem,4vw,2.8rem)}h3{margin:0;font-size:1.15rem}.eyebrow{font-size:.82rem;font-weight:900;letter-spacing:.14em;color:var(--rust);margin:0 0 9px}.card{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 4px 0 #85734b13}.btn{border:1px solid var(--green);border-radius:10px;background:var(--green);color:white;padding:9px 14px;font-weight:800}.btn.light{background:#fffdf7;color:var(--green);border-color:var(--line)}.btn.warn{color:var(--rust)}.btn.selected{background:#f4dda9;color:#47381e;border-color:#bb8950}.hero{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding-top:22px}.desc{color:var(--muted);max-width:38ch;margin:16px 0}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.scene{height:390px;position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(#e5eacf 0 70%,#ca9c68 70%)}.win{position:absolute;left:12%;right:12%;top:10%;height:63%;background:linear-gradient(#acc9c4 0 54%,#789362 54% 69%,#abc080 69%);border:11px solid #fff0d3;border-radius:130px 130px 8px 8px}.win:before{content:"";position:absolute;right:18%;top:16%;width:50px;height:50px;border-radius:50%;background:#fff0be}.counter{position:absolute;bottom:0;height:24%;width:100%;background:repeating-linear-gradient(0deg,#c59060 0 2px,#dbac7c 2px 20px);border-top:11px solid #f3c899}.plate{position:absolute;bottom:10%;left:19%;width:63%;height:19%;border-radius:50%;background:#fff3dc;border:7px solid #43684c}.foodart{position:absolute;bottom:12%;left:34%;font-size:130px;filter:drop-shadow(3px 6px 4px #75441f55)}.sign{position:absolute;top:8%;left:8%;background:var(--green);color:#fff4da;padding:7px 13px;transform:rotate(-5deg);font-weight:900}.topline{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:5px 11px;border-radius:999px;background:var(--sage);font-weight:800}.kitchen{display:grid;grid-template-columns:300px 1fr;gap:15px;align-items:start}.queue{display:grid;gap:9px}.ticket{background:#f6f1e4;border:1px solid transparent;border-radius:12px;padding:11px;cursor:pointer}.ticket.active{border-color:#628663;box-shadow:inset 3px 0 var(--green)}.ticket-head{display:flex;justify-content:space-between;gap:8px;font-weight:900}.ticket p{margin:5px 0 0;color:var(--muted);font-size:.91rem}.ticket-meter{height:5px;background:#e4e2d4;border-radius:5px;margin-top:9px;overflow:hidden}.ticket-meter i{display:block;height:100%;background:#73946a}.ticket-done{color:#38734d;font-weight:900}.station-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px}.station{border-radius:13px;padding:14px;background:#f5f1e5}.station h3{display:flex;gap:8px;align-items:center;margin-bottom:10px}.station h3 span{font-size:1.3rem}.station-buttons{display:flex;flex-wrap:wrap;gap:7px}.station .btn{font-size:.94rem;padding:8px 11px}.recipe{color:var(--muted);margin:0 0 10px}.current-task{padding:9px 11px;border-radius:9px;background:#fff7e5;margin-bottom:12px;font-weight:800}.message{min-height:24px;color:var(--rust);font-weight:800;margin-top:10px}.muted{color:var(--muted)}.progress{height:9px;background:#e5e4d8;border-radius:9px;overflow:hidden;margin-top:13px}.progress i{display:block;height:100%;background:#66895c}.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.skill{background:#f4f0e4;padding:12px;border-radius:12px}.skill strong{display:block}.skill .row{justify-content:space-between;margin-top:8px}.settle{max-width:800px;margin:auto}.settle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.settle-grid>div{background:#f5f1e5;border-radius:12px;padding:12px}.settle-grid strong{display:block;font-size:1.5rem}.upgrades{display:grid;gap:9px;margin:12px 0}.upgrade{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f5f1e5;padding:11px;border-radius:10px}.small{font-size:.9rem;color:var(--muted)}.settings{max-width:680px;margin:auto}.actions{margin-top:18px}.note{margin-top:10px;color:var(--muted)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:16px}.scene{height:270px}.foodart{font-size:100px}.kitchen{grid-template-columns:1fr}.queue{grid-template-columns:repeat(2,minmax(0,1fr))}.station-layout{grid-template-columns:1fr}.skills{grid-template-columns:1fr}.topline{display:block}.stats{margin-top:10px}.wrap{padding-top:17px}.head-actions .btn{padding:7px 10px}}
+
+.kitchen-map{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) minmax(64px,auto);grid-template-areas:". up ." "left room right" ". down .";gap:8px;align-items:center;margin-top:12px}
+.kitchen-room{grid-area:room;min-height:150px;align-self:stretch;background:#e9eddd}
+.kitchen-arrow{display:grid;justify-items:center;align-content:center;min-height:52px;padding:4px 7px;font-size:.8rem;line-height:1.25;text-align:center}
+.kitchen-arrow strong{font-size:1.35rem}
+.kitchen-arrow.selected{background:#f4dda9;color:#47381e;border-color:#bb8950}
+.kitchen-arrow.up{grid-area:up}.kitchen-arrow.left{grid-area:left}.kitchen-arrow.right{grid-area:right}.kitchen-arrow.down{grid-area:down}
+@media(max-width:450px){.kitchen-map{grid-template-columns:58px minmax(0,1fr) 58px;gap:5px}.kitchen-room{padding:9px}.kitchen-arrow{padding:4px;font-size:.73rem}}
+</style></head>
+<body>
+<header><div class="brand"><b>日</b>日和小食堂</div><div class="head-actions" id="nav"></div></header>
+<main class="wrap" id="app"></main>
+<script>
+"use strict";
+const SAVE="hiyori_cafe_v2", PREF="hiyori_cafe_v2_prefs";
+const menu={
+ toast:{name:"奶油吐司",icon:"🍞",kind:"food",price:42,day:1,prep:"切吐司",make:"烤吐司",finish:"抹奶油"},
+ jamtoast:{name:"果醬吐司",icon:"🍓",kind:"food",price:50,day:2,prep:"切吐司",make:"烤吐司",finish:"抹果醬"},
+ croissant:{name:"奶油可頌",icon:"🥐",kind:"food",price:65,day:2,prep:"回溫可頌",make:"烤可頌",finish:"抹奶油"},
+ "cream puff":{name:"香草泡芙",icon:"🍮",kind:"food",price:68,day:3,prep:"填入卡士達",make:"擺盤泡芙",finish:"撒糖粉"},
+ fries:{name:"脆薯條",icon:"🍟",kind:"food",price:55,day:3,prep:"切馬鈴薯",make:"油炸薯條",finish:"撒海鹽"},
+ nuggets:{name:"金黃雞塊",icon:"🍗",kind:"food",price:72,day:4,prep:"裹粉雞塊",make:"油炸雞塊",finish:"擺盤雞塊"},
+ blacktea:{name:"香醇紅茶",icon:"🫖",kind:"drink",price:38,day:1,prep:"量取茶葉",make:"沖泡紅茶",finish:"加冰封杯"},
+ greentea:{name:"清香綠茶",icon:"🍵",kind:"drink",price:38,day:2,prep:"量取茶葉",make:"沖泡綠茶",finish:"加冰封杯"},
+ milktea:{name:"香濃奶茶",icon:"🧋",kind:"drink",price:52,day:2,prep:"量取茶葉",make:"沖泡紅茶",finish:"加入鮮奶"},
+ coffee:{name:"手沖咖啡",icon:"☕",kind:"drink",price:58,day:3,prep:"研磨咖啡豆",make:"手沖咖啡",finish:"加冰封杯"},
+ latte:{name:"暖心拿鐵",icon:"🥛",kind:"drink",price:72,day:4,prep:"研磨咖啡豆",make:"萃取濃縮咖啡",finish:"打奶泡"},
+ egg:{name:"煎蛋",icon:"🍳",kind:"addon",price:18,day:2,prep:"打蛋",make:"煎蛋",finish:"撒黑胡椒"},
+ tomato:{name:"番茄片",icon:"🍅",kind:"addon",price:12,day:2,prep:"洗番茄",make:"切番茄片",finish:""},
+ lettuce:{name:"新鮮生菜",icon:"🥬",kind:"addon",price:12,day:2,prep:"洗生菜",make:"瀝乾生菜",finish:""},
+ patty:{name:"香煎肉餅",icon:"🍔",kind:"addon",price:28,day:3,prep:"整形肉餅",make:"煎肉餅",finish:""},
+ sauce:{name:"特調醬料",icon:"🥫",kind:"addon",price:10,day:3,prep:"調製醬料",make:"淋上醬料",finish:""},
+ jam:{name:"季節果醬",icon:"🍓",kind:"addon",price:10,day:2,prep:"取用果醬",make:"抹果醬",finish:""}
+};
+const dishes=Object.keys(menu), foods=dishes.filter(id=>menu[id].kind==="food"), drinks=dishes.filter(id=>menu[id].kind==="drink"), addons=dishes.filter(id=>menu[id].kind==="addon");
+const people=["小羽","阿哲","小晴","阿楷","安安","阿森","小葵","阿禾","阿樂","小雨","阿栗","小真"];
+const skills=[
+{id:"prep",name:"備料熟練",desc:"Lv.2 起免除手動備料步驟",cost:[90,220]},
+{id:"craft",name:"料理手藝",desc:"Lv.2 起簡化製作，Lv.3 起免除收尾",cost:[120,280]},
+{id:"service",name:"待客效率",desc:"每級提升小費與單日客流",cost:[100,240]}
+];
+const rooms = {
+  assembly: {label:"組合區", icon:"🍽️", steps:["抹奶油","抹果醬","填入卡士達","擺盤泡芙","撒糖粉","撒海鹽","擺盤雞塊","撒黑胡椒","淋上醬料"]},
+  fridge: {label:"冰箱", icon:"🧊", steps:["拿奶油","洗番茄","切番茄片","洗生菜","瀝乾生菜","取用果醬","打蛋","整形肉餅","調製醬料","切馬鈴薯","裹粉雞塊"]},
+  grill: {label:"煎台、油鍋", icon:"🍳", steps:["煎蛋","煎肉餅","油炸薯條","油炸雞塊"]},
+  oven: {label:"烤箱", icon:"🥐", steps:["切吐司","烤吐司","回溫可頌","烤可頌","烤泡芙殼"]},
+  drinks: {label:"飲料吧", icon:"🫖", steps:["量取茶葉","沖泡紅茶","沖泡綠茶","研磨咖啡豆","手沖咖啡","萃取濃縮咖啡","加入鮮奶","打奶泡","加冰封杯"]}
+};
+const exits = {
+  assembly:[["up","↑","fridge"],["left","←","grill"],["right","→","oven"],["down","↓","drinks"]],
+  fridge:[["down","↓","assembly"]],
+  grill:[["right","→","assembly"]],
+  oven:[["left","←","assembly"]],
+  drinks:[["up","↑","assembly"]]
+};
+let room = "assembly";
+function load(name,fallback){try{const c=document.cookie.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="));if(c)return JSON.parse(decodeURIComponent(c.slice(name.length+1)));}catch{}try{return JSON.parse(localStorage.getItem(name))??fallback}catch{return fallback}}
+let state=load(SAVE,null),prefs=load(PREF,{music:true,hints:true}),scene="home",message="",audio=null,musicTimer=null,stepTimer=0;
+const app=document.getElementById("app"), nav=document.getElementById("nav");
+function save(){const val=JSON.stringify(state),encoded=encodeURIComponent(val);let ok=false;try{document.cookie=SAVE+"="+encoded+"; max-age=31536000; path=/; SameSite=Lax";ok=document.cookie.includes(SAVE+"="+encoded)}catch{}if(!ok)try{localStorage.setItem(SAVE,val);ok=true}catch{}return ok}
+function savePrefs(){const val=JSON.stringify(prefs);try{document.cookie=PREF+"="+encodeURIComponent(val)+"; max-age=31536000; path=/; SameSite=Lax"}catch{}try{localStorage.setItem(PREF,val)}catch{}}
+function clearSave(){try{document.cookie=SAVE+"=; max-age=0; path=/; SameSite=Lax"}catch{}try{localStorage.removeItem(SAVE)}catch{}state=null}
+function tasksFor(item,skillsState){let out=[];const prepLevel=skillsState.prep,craftLevel=skillsState.craft;
+if(item===menu["cream puff"])out.push("烤泡芙殼");
+if(prepLevel<2){
+  out.push(item.prep);
+  if(item.finish==="抹奶油" && craftLevel<3)out.push("拿奶油");
+}
+if(item.kind==="drink"){if(craftLevel<2)out.push(item.make);if(item.finish&&craftLevel<3)out.push(item.finish)}
+else{out.push(item.make);if(item.finish&&craftLevel<3)out.push(item.finish)}
+return out}
+function newTicket(day,index,unlocked,skillsState){
+ const available=unlocked.filter(id=>menu[id] && menu[id].day<=day);const foodList=available.filter(id=>menu[id].kind==="food"), drinkList=available.filter(id=>menu[id].kind==="drink"), addonList=available.filter(id=>menu[id].kind==="addon");
+ const pick=(list,offset)=>list[(day*3+index*2+offset)%list.length];
+ const items=[pick(foodList,index)];
+ if(day>=2&&drinkList.length&&index%3!==1)items.push(pick(drinkList,index+1));
+ if(day>=3&&addonList.length&&index%2===0)items.push(pick(addonList,index+2));
+ const maxTickets=Math.min(3,1+Math.floor((day-1)/2)+Math.floor((skillsState.service||1)/3));
+ return {id:day+"-"+index,name:people[(day*5+index)%people.length],items,tasks:items.flatMap(id=>tasksFor(menu[id],skillsState)),task:0,price:items.reduce((n,id)=>n+menu[id].price,0),maxTickets};
+}
+function beginDay(day,coins,unlocked,skillsState){
+ const count=Math.min(12,2+(day-1)*2+Math.floor((skillsState.service-1)/2)*2);
+ const tickets=Array.from({length:count},(_,i)=>newTicket(day,i,unlocked,skillsState));
+ return {day,coins,unlocked,skills:skillsState,tickets,active:0,served:0,missed:0,earned:0,spent:0,phase:"service",tutorial:day===1};
+}
+function btn(label,action,cls="",disabled=false){return '<button class="btn '+cls+'" data-action="'+action+'"'+(disabled?" disabled":"")+'>'+label+'</button>'}
+function emojiItems(ids){return ids.map(id=>menu[id].icon+" "+menu[id].name).join("、")}
+function home(){return '<section class="hero"><div><p class="eyebrow">街角早餐與茶飲</p><h1>日和小食堂</h1><p class="desc">從一份奶油吐司開始，把街角小店經營成大家都喜歡的食堂。備料、烹調、調飲，每一天都更得心應手。</p><div class="row">'+btn(state?"繼續遊戲":"開始遊戲","play")+btn("選項","settings","light")+(state?btn("刪除存檔","delete","light warn"):"")+'</div>'+(state?'<p class="note">存檔進度：第 '+state.day+' 天</p>':"")+'</div><div class="scene" role="img" aria-label="陽光明亮的小食堂，桌上擺著可頌"><div class="win"></div><div class="counter"></div><div class="plate"></div><div class="foodart">🥐</div><div class="sign">今日營業</div></div></section>'}
+function settings(){return '<section class="settings card"><p class="eyebrow">遊戲選項</p><h2>悠閒小設定</h2><p class="desc">背景音樂使用遊戲內即時合成的原創旋律，不載入外部音檔。瀏覽器會在你開始遊戲後播放。</p><div class="row">'+btn("背景音樂："+(prefs.music?"開":"關"),"music","light")+btn("步驟提示："+(prefs.hints?"開":"關"),"hints","light")+btn("返回首頁","home")+'</div></section>'}
+function ticketCard(t,index){const selected=index===state.active;const done=t.task>=t.tasks.length;const pct=t.tasks.length?Math.min(100,t.task/t.tasks.length*100):100;return '<div class="ticket '+(selected?"active":"")+'" data-ticket="'+index+'" tabindex="0" role="button" aria-label="選擇 '+t.name+' 訂單"><div class="ticket-head"><span>'+t.name+'</span><span>'+(done?'<span class="ticket-done">完成</span>':'$'+t.price)+'</span></div><p>'+emojiItems(t.items)+'</p><div class="ticket-meter"><i style="width:'+pct+'%"></i></div></div>'}
+function kitchen(current, guided) {
+  const station = rooms[room];
+  const available = new Set(state.unlocked.filter(id=>menu[id]).flatMap(id=>{
+    const item = menu[id];
+    return [item.prep,item.make,item.finish,item.finish==="抹奶油"?"拿奶油":"",item===menu["cream puff"]?"烤泡芙殼":""].filter(Boolean);
+  }));
+  const directions = exits[room].map(([direction,arrow,target])=>{
+    const leadsToStep = guided && current && !station.steps.includes(current) &&
+      (rooms[target].steps.includes(current) || target==="assembly");
+    return btn("<strong>"+arrow+"</strong><span>"+rooms[target].label+"</span>",
+      "room-"+target,"kitchen-arrow "+direction+(leadsToStep?" selected":" light"));
+  }).join("");
+  const buttons = station.steps.map((step,index)=>available.has(step)
+    ? btn(step,"work-"+index,guided && step===current?"selected":"light") : "").join("");
+  return '<div class="kitchen-map">'+directions+'<section class="station kitchen-room"><h3><span aria-hidden="true">'+station.icon+
+    '</span>'+station.label+'</h3><div class="station-buttons">'+(buttons||'<span class="small">目前沒有可用工具或食材。</span>')+
+    '</div></section></div>';
+}
+function game(){const nextTickets=state.tickets;if(!nextTickets.length)return settlement();if(!nextTickets[state.active] || state.tutorial)state.active=0;const t=nextTickets[state.active], current=t?.tasks[t.task], activeCount=Math.min(state.tutorial?1:3,nextTickets.length), guided=state.tutorial || prefs.hints;
+return '<div class="topline"><div><p class="eyebrow">第 '+state.day+' 天 · 營業中</p><h2>小食堂忙碌時光</h2></div><div class="stats"><span class="pill">待處理 '+nextTickets.length+' 張</span><span class="pill">今日 $'+state.earned+'</span><span class="pill">資金 $'+state.coins+'</span></div></div><div class="kitchen"><section class="card"><h3>顧客訂單 · 同時最多 '+activeCount+' 張</h3><p class="small">點選左側訂單，再依序完成備料與製作。</p><div class="queue">'+nextTickets.slice(0,activeCount).map((ticket,i)=>ticketCard(ticket,i)).join("")+'</div><div class="progress"><i style="width:'+Math.round((state.served+state.missed)/(state.served+state.missed+state.tickets.length)*100)+'%"></i></div><p class="small">今日顧客 '+(state.served+state.missed)+' / '+(state.served+state.missed+state.tickets.length)+' · 已完成 '+state.served+'</p>'+(state.tutorial?'<p class="note"><strong>教學</strong> 跟著亮起的箭頭與按鈕備餐，回到中央組合區後送出訂單。</p>':'')+'<div class="row actions">'+btn("送出這張訂單","serve","",!t||t.task<t.tasks.length||room!=="assembly")+btn("略過顧客","skip","light")+'</div></section><section class="card"><h3>調製台</h3><p class="recipe">'+(t?emojiItems(t.items):"今日訂單已完成")+'</p>'+(current?'<div class="current-task">下一步：'+current+'</div>':'<div class="current-task">'+(room==="assembly"?"餐點完成，可以送餐！":"餐點完成，請回組合區送餐。")+'</div>')+kitchen(current,guided)+'<p class="message" role="status">'+message+'</p></section></div>'}
+function settlement(){state.phase="summary";save();return '<section class="settle card"><p class="eyebrow">今日打烊</p><h2>第 '+state.day+' 天營業結算</h2><div class="settle-grid"><div>完成訂單<strong>'+state.served+'</strong></div><div>略過顧客<strong>'+state.missed+'</strong></div><div>本日營收<strong>$'+state.earned+'</strong></div></div><p class="small">目前資金 $'+state.coins+' · 設備與技能支出 $'+state.spent+'</p><div class="upgrades"><h3>技能訓練</h3>'+skills.map(s=>{const level=state.skills[s.id]||1,cost=s.cost[level-1],locked=!cost;return '<div class="skill"><strong>'+s.name+' · Lv.'+level+'</strong><span class="small">'+s.desc+'</span><div class="row"><span class="small">'+(locked?"已達最高等級":"升級費用 $"+cost)+'</span>'+btn(locked?"滿級":"升級","skill-"+s.id,"light",locked||state.coins<cost)+'</div></div>'}).join("")+'</div><h3>設備擴充</h3><div class="upgrades">'+equipment().map(e=>'<div class="upgrade"><div><strong>'+e.name+'</strong><div class="small">'+e.desc+'</div></div>'+btn(state.unlocked.includes(e.id)?"已解鎖":"購買 $"+e.cost,"buy-"+e.id,"light",state.unlocked.includes(e.id)||state.day<e.day||state.coins<e.cost)+'</div>').join("")+'</div><p class="message">'+message+'</p><div class="row actions">'+btn("開始第 "+(state.day+1)+" 天","next")+'</div></section>'}
+function equipment(){return [{id:"croissant",name:"可頌烤箱",desc:"解鎖可頌與泡芙",cost:130,day:1},{id:"tea",name:"茶飲沖泡台",desc:"解鎖綠茶與奶茶",cost:100,day:1},{id:"addons",name:"備料冷藏櫃",desc:"解鎖蛋、生菜、番茄與果醬",cost:140,day:1},{id:"fryer",name:"雙槽炸爐",desc:"解鎖薯條與雞塊",cost:210,day:2},{id:"espresso",name:"義式咖啡機",desc:"解鎖手沖咖啡與拿鐵",cost:220,day:2},{id:"grill",name:"平面煎台",desc:"解鎖肉餅與特調醬料",cost:180,day:2}]}
+function render(){nav.innerHTML=scene==="home"?"":btn("首頁","home","light")+btn("音樂 "+(prefs.music?"♪":"×"),"music","light");app.innerHTML=scene==="home"?home():scene==="settings"?settings():state?.phase==="summary"?settlement():game()}
+function finishTicket(done){const ticket=state.tickets[state.active];if(done){const tip=Math.floor(ticket.price*(state.skills.service-1)*.04);state.earned+=ticket.price+tip;state.coins+=ticket.price+tip;state.served++}else state.missed++;state.tickets.splice(state.active,1);state.active=Math.min(state.active,state.tickets.length-1);if(state.active<0)state.active=0;if(!state.tickets.length)state.phase="summary";state.tutorial=false}
+function unlockMenu(id){return state.unlocked.includes(id)}
+const unlockMap={croissant:["croissant","cream puff"],tea:["greentea","milktea"],addons:["egg","tomato","lettuce","jamtoast","jam"],fryer:["fries","nuggets"],espresso:["coffee","latte"],grill:["patty","sauce"]};
+document.addEventListener("click",ev=>{const ticketEl=ev.target.closest("[data-ticket]");if(ticketEl){state.active=Number(ticketEl.dataset.ticket);message="";render();return}const b=ev.target.closest("[data-action]");if(!b||b.disabled)return;const a=b.dataset.action;message="";
+if(a==="home")scene="home";
+else if(a==="settings")scene="settings";
+else if(a==="music"){prefs.music=!prefs.music;savePrefs();if(prefs.music)startMusic();else stopMusic()}
+else if(a==="hints"){prefs.hints=!prefs.hints;savePrefs()}
+else if(a==="delete"){if(confirm("刪除食堂存檔，從第一天重新開始？"))clearSave()}
+else if(a==="play"){if(!state)state=beginDay(1,0,["toast","blacktea"],{prep:1,craft:1,service:1});scene="game";room="assembly";save();if(prefs.music)startMusic()}
+else if(a.startsWith("room-")&&scene==="game"&&state?.phase==="service"){
+  const target=a.slice(5);
+  if(exits[room].some(([, , destination])=>destination===target))room=target;
+}
+else if(a.startsWith("work-")&&state?.phase==="service"){const actionName=rooms[room].steps[Number(a.slice(5))], t=state.tickets[state.active], expected=t?.tasks[t.task];if(actionName && actionName===expected){t.task++;message="完成「"+actionName+"」。";save()}else message="訂單的下一步是「"+(expected||"送出餐點")+"」。"}
+else if(a==="serve"&&state?.phase==="service"&&room==="assembly"){
+  const ticket=state.tickets[state.active];
+  if(ticket && ticket.task>=ticket.tasks.length){finishTicket(true);save()}
+}
+else if(a==="skip"&&state?.phase==="service"){finishTicket(false);save()}
+else if(a==="next"&&state?.phase==="summary"){state=beginDay(state.day+1,state.coins,state.unlocked,state.skills);scene="game";room="assembly";save()}
+else if(a.startsWith("buy-")&&state?.phase==="summary"){const item=equipment().find(x=>"buy-"+x.id===a);if(item&&state.day>=item.day&&state.coins>=item.cost&&!state.unlocked.includes(item.id)){state.coins-=item.cost;state.spent+=item.cost;state.unlocked.push(item.id);(unlockMap[item.id]||[]).forEach(id=>{if(!state.unlocked.includes(id))state.unlocked.push(id)});message=item.name+" 已解鎖。";save()}}
+else if(a.startsWith("skill-")&&state?.phase==="summary"){const s=skills.find(x=>"skill-"+x.id===a),level=state.skills[s?.id]||1,cost=s?.cost[level-1];if(s&&cost&&state.coins>=cost){state.coins-=cost;state.spent+=cost;state.skills[s.id]++;message=s.name+" 提升至 Lv."+state.skills[s.id]+"。";save()}}
+render()});
+document.addEventListener("keydown",ev=>{const el=ev.target.closest?.("[data-ticket]");if(el&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();state.active=Number(el.dataset.ticket);render()}});
+function startMusic(){if(!prefs.music||musicTimer)return;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;try{audio=audio||new Ctx();audio.resume();const scale=[261.63,293.66,329.63,392,440,523.25];let n=0;function note(){if(!audio||audio.state!=="running")return;const now=audio.currentTime,bar=n%16,root=[0,3,4,1][Math.floor(bar/4)],degree=[0,2,4,2,1,3,5,3][bar%8],freq=scale[(degree+root)%scale.length];const osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.04);gain.gain.exponentialRampToValueAtTime(.0001,now+.8);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.82);if(bar%4===0){const bass=audio.createOscillator(),bg=audio.createGain();bass.type="triangle";bass.frequency.value=scale[root]*.5;bg.gain.setValueAtTime(.0001,now);bg.gain.exponentialRampToValueAtTime(.018,now+.06);bg.gain.exponentialRampToValueAtTime(.0001,now+1.4);bass.connect(bg);bg.connect(audio.destination);bass.start(now);bass.stop(now+1.45)}n++}note();musicTimer=setInterval(note,620)}catch{}}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(audio)audio.suspend()}
+render();
+</script></body></html>
+
+
+
+
+
+
+
