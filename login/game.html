@@ -15,6 +15,9 @@
 .kitchen-arrow.selected{background:#f4dda9;color:#47381e;border-color:#bb8950}
 .kitchen-arrow.up{grid-area:up}.kitchen-arrow.left{grid-area:left}.kitchen-arrow.right{grid-area:right}.kitchen-arrow.down{grid-area:down}
 @media(max-width:450px){.kitchen-map{grid-template-columns:58px minmax(0,1fr) 58px;gap:5px}.kitchen-room{padding:9px}.kitchen-arrow{padding:4px;font-size:.73rem}}
+
+.inventory{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px;margin:8px 0}.inventory-grid .btn{min-width:0;min-height:66px;font-size:.85rem}.inventory-grid small{display:block;font-weight:400}.inventory-empty{display:grid;place-items:center;border:1px dashed var(--line);border-radius:9px;min-height:66px;color:var(--muted);font-size:.85rem}.recipe-picker{display:flex;gap:7px;align-items:center;margin-bottom:10px}.recipe-picker select{font:inherit;max-width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fffdf7;color:var(--ink)}
+.heat{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.heat-track{margin:8px 0;height:16px;position:relative;border-radius:4px;background:linear-gradient(to right,#bd7056 0 35%,#ebcb79 35% 52%,#7da673 52% 70%,#ebcb79 70% 86%,#bd7056 86% 100%)}.heat-marker{position:absolute;top:-2px;bottom:-2px;width:4px;background:#251f1a;transform:translateX(-50%)}.heat-legend{margin:5px 0;font-size:.8rem}.ticket .order-line{display:block;margin-top:5px;font-size:.91rem}.ticket .line-ready{color:#38734d}.ticket .line-served{color:var(--muted)}
 </style></head>
 <body>
 <header><div class="brand"><b>日</b>日和小食堂</div><div class="head-actions" id="nav"></div></header>
@@ -46,7 +49,8 @@ const people=["小羽","阿哲","小晴","阿楷","安安","阿森","小葵","�
 const skills=[
 {id:"prep",name:"備料熟練",desc:"Lv.2 起免除手動備料步驟",cost:[90,220]},
 {id:"craft",name:"料理手藝",desc:"Lv.2 起簡化製作，Lv.3 起免除收尾",cost:[120,280]},
-{id:"service",name:"待客效率",desc:"每級提升小費與單日客流",cost:[100,240]}
+{id:"service",name:"待客效率",desc:"每級提升小費與單日客流",cost:[100,240]},
+{id:"storage",name:"物品欄擴充",desc:"每級增加一格，最多六格",cost:[100,220,360]}
 ];
 const rooms = {
   assembly: {label:"組合區", icon:"🍽️", steps:["抹奶油","抹果醬","填入卡士達","擺盤泡芙","撒糖粉","撒海鹽","擺盤雞塊","撒黑胡椒","淋上醬料"]},
@@ -64,9 +68,27 @@ const exits = {
 };
 let room = "assembly";
 function load(name,fallback){try{const c=document.cookie.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="));if(c)return JSON.parse(decodeURIComponent(c.slice(name.length+1)));}catch{}try{return JSON.parse(localStorage.getItem(name))??fallback}catch{return fallback}}
-let state=load(SAVE,null),prefs=load(PREF,{music:true,hints:true}),scene="home",message="",audio=null,musicTimer=null,stepTimer=0;
+let state=load(SAVE,null),prefs=load(PREF,{music:true,hints:true}),scene="home",message="",audio=null,musicTimer=null;
+let selectedSlot = null;
+let recipeId = "toast";
+let heatTimer = null;
+const heatDurations = {"烤吐司":3500,"烤可頌":4200,"烤泡芙殼":4600,"煎蛋":3300,"煎肉餅":4500,"油炸薯條":4000,"油炸雞塊":4800};
+const qualityLabels = ["糟透","普通","完美"];
+if(state) restoreInventory();
 const app=document.getElementById("app"), nav=document.getElementById("nav");
-function save(){const val=JSON.stringify(state),encoded=encodeURIComponent(val);let ok=false;try{document.cookie=SAVE+"="+encoded+"; max-age=31536000; path=/; SameSite=Lax";ok=document.cookie.includes(SAVE+"="+encoded)}catch{}if(!ok)try{localStorage.setItem(SAVE,val);ok=true}catch{}return ok}
+function save(){
+  const value=JSON.stringify(state), encoded=encodeURIComponent(value);
+  let stored=false;
+  try{
+    if(encoded.length<3900){
+      document.cookie=SAVE+"="+encoded+"; max-age=31536000; path=/; SameSite=Lax";
+      stored=document.cookie.split(";").some(entry=>entry.trim()===SAVE+"="+encoded);
+    }
+    if(!stored)document.cookie=SAVE+"=; max-age=0; path=/; SameSite=Lax";
+  }catch{}
+  try{localStorage.setItem(SAVE,value);stored=true}catch{}
+  return stored;
+}
 function savePrefs(){const val=JSON.stringify(prefs);try{document.cookie=PREF+"="+encodeURIComponent(val)+"; max-age=31536000; path=/; SameSite=Lax"}catch{}try{localStorage.setItem(PREF,val)}catch{}}
 function clearSave(){try{document.cookie=SAVE+"=; max-age=0; path=/; SameSite=Lax"}catch{}try{localStorage.removeItem(SAVE)}catch{}state=null}
 function tasksFor(item,skillsState){let out=[];const prepLevel=skillsState.prep,craftLevel=skillsState.craft;
@@ -78,50 +100,216 @@ if(prepLevel<2){
 if(item.kind==="drink"){if(craftLevel<2)out.push(item.make);if(item.finish&&craftLevel<3)out.push(item.finish)}
 else{out.push(item.make);if(item.finish&&craftLevel<3)out.push(item.finish)}
 return out}
-function newTicket(day,index,unlocked,skillsState){
+function newTicket(day,index,unlocked){
  const available=unlocked.filter(id=>menu[id] && menu[id].day<=day);const foodList=available.filter(id=>menu[id].kind==="food"), drinkList=available.filter(id=>menu[id].kind==="drink"), addonList=available.filter(id=>menu[id].kind==="addon");
  const pick=(list,offset)=>list[(day*3+index*2+offset)%list.length];
  const items=[pick(foodList,index)];
  if(day>=2&&drinkList.length&&index%3!==1)items.push(pick(drinkList,index+1));
  if(day>=3&&addonList.length&&index%2===0)items.push(pick(addonList,index+2));
- const maxTickets=Math.min(3,1+Math.floor((day-1)/2)+Math.floor((skillsState.service||1)/3));
- return {id:day+"-"+index,name:people[(day*5+index)%people.length],items,tasks:items.flatMap(id=>tasksFor(menu[id],skillsState)),task:0,price:items.reduce((n,id)=>n+menu[id].price,0),maxTickets};
+ return {id:day+"-"+index,name:people[(day*5+index)%people.length],items,delivered:items.map(()=>null),price:items.reduce((n,id)=>n+menu[id].price,0)};
 }
 function beginDay(day,coins,unlocked,skillsState){
  const count=Math.min(12,2+(day-1)*2+Math.floor((skillsState.service-1)/2)*2);
- const tickets=Array.from({length:count},(_,i)=>newTicket(day,i,unlocked,skillsState));
- return {day,coins,unlocked,skills:skillsState,tickets,active:0,served:0,missed:0,earned:0,spent:0,phase:"service",tutorial:day===1};
+ const tickets=Array.from({length:count},(_,i)=>newTicket(day,i,unlocked));
+ return {day,coins,unlocked,skills:skillsState,tickets,inventory:[],nextItemId:1,active:0,served:0,missed:0,earned:0,tips:0,spent:0,phase:"service",tutorial:day===1};
 }
 function btn(label,action,cls="",disabled=false){return '<button class="btn '+cls+'" data-action="'+action+'"'+(disabled?" disabled":"")+'>'+label+'</button>'}
 function emojiItems(ids){return ids.map(id=>menu[id].icon+" "+menu[id].name).join("、")}
 function home(){return '<section class="hero"><div><p class="eyebrow">街角早餐與茶飲</p><h1>日和小食堂</h1><p class="desc">從一份奶油吐司開始，把街角小店經營成大家都喜歡的食堂。備料、烹調、調飲，每一天都更得心應手。</p><div class="row">'+btn(state?"繼續遊戲":"開始遊戲","play")+btn("選項","settings","light")+(state?btn("刪除存檔","delete","light warn"):"")+'</div>'+(state?'<p class="note">存檔進度：第 '+state.day+' 天</p>':"")+'</div><div class="scene" role="img" aria-label="陽光明亮的小食堂，桌上擺著可頌"><div class="win"></div><div class="counter"></div><div class="plate"></div><div class="foodart">🥐</div><div class="sign">今日營業</div></div></section>'}
 function settings(){return '<section class="settings card"><p class="eyebrow">遊戲選項</p><h2>悠閒小設定</h2><p class="desc">背景音樂使用遊戲內即時合成的原創旋律，不載入外部音檔。瀏覽器會在你開始遊戲後播放。</p><div class="row">'+btn("背景音樂："+(prefs.music?"開":"關"),"music","light")+btn("步驟提示："+(prefs.hints?"開":"關"),"hints","light")+btn("返回首頁","home")+'</div></section>'}
-function ticketCard(t,index){const selected=index===state.active;const done=t.task>=t.tasks.length;const pct=t.tasks.length?Math.min(100,t.task/t.tasks.length*100):100;return '<div class="ticket '+(selected?"active":"")+'" data-ticket="'+index+'" tabindex="0" role="button" aria-label="選擇 '+t.name+' 訂單"><div class="ticket-head"><span>'+t.name+'</span><span>'+(done?'<span class="ticket-done">完成</span>':'$'+t.price)+'</span></div><p>'+emojiItems(t.items)+'</p><div class="ticket-meter"><i style="width:'+pct+'%"></i></div></div>'}
-function kitchen(current, guided) {
-  const station = rooms[room];
-  const available = new Set(state.unlocked.filter(id=>menu[id]).flatMap(id=>{
-    const item = menu[id];
-    return [item.prep,item.make,item.finish,item.finish==="抹奶油"?"拿奶油":"",item===menu["cream puff"]?"烤泡芙殼":""].filter(Boolean);
-  }));
-  const directions = exits[room].map(([direction,arrow,target])=>{
-    const leadsToStep = guided && current && !station.steps.includes(current) &&
+function restoreInventory(){
+  state.inventory ??= [];
+  state.nextItemId ??= 1;
+  state.tips ??= 0;
+  for(const ticket of state.tickets){
+    if(ticket.delivered)continue;
+    let completedSteps=ticket.task||0;
+    ticket.delivered=ticket.items.map(id=>{
+      const steps=tasksFor(menu[id],state.skills);
+      if(completedSteps>=steps.length && (steps.length || ticket.task)){
+        completedSteps-=steps.length;
+        return 1;
+      }
+      if(completedSteps>0 && state.inventory.length<3){
+        state.inventory.push({id:state.nextItemId++,recipe:id,steps,step:completedSteps,quality:1});
+      }
+      completedSteps=0;
+      return null;
+    });
+    delete ticket.tasks;
+    delete ticket.task;
+  }
+}
+
+function capacity(){return 2+(state.skills.storage||1)}
+function chosenItem(){return state.inventory.find(item=>item.id===selectedSlot)}
+function ready(item){return item.step>=item.steps.length}
+function currentStep(item){return item && item.steps[item.step]}
+function availableRecipes(){return dishes.filter(id=>state.unlocked.includes(id) && menu[id].day<=state.day)}
+function ticketMatch(ticket,item){
+  return item && ready(item) && ticket ? ticket.items.findIndex((id,index)=>id===item.recipe && ticket.delivered[index]===null) : -1;
+}
+
+function ticketCard(ticket,index){
+  const selected=index===state.active, held=chosenItem();
+  const lines=ticket.items.map((id,line)=>{
+    const delivered=ticket.delivered[line]!==null;
+    const match=held && ready(held) && held.recipe===id;
+    return '<span class="order-line '+(delivered?"line-served":match?"line-ready":"")+'">'+menu[id].icon+" "+menu[id].name+
+      (delivered?" ✓ "+qualityLabels[ticket.delivered[line]]:match?" · 可送餐":"")+'</span>';
+  }).join("");
+  return '<button class="ticket '+(selected?"active":"")+'" type="button" data-ticket="'+index+'" aria-pressed="'+selected+
+    '"><span class="ticket-head"><span>'+ticket.name+'</span><span>$'+ticket.price+'</span></span>'+lines+'</button>';
+}
+
+function inventoryView(){
+  const held=chosenItem();
+  const slots=Array.from({length:capacity()},(_,index)=>{
+    const item=state.inventory[index];
+    if(!item)return '<div class="inventory-empty">空格</div>';
+    const label=item.heat?"加熱中":ready(item)?"成品 · "+qualityLabels[item.quality]:"半成品";
+    return btn(menu[item.recipe].icon+" "+menu[item.recipe].name+"<small>"+label+"</small>",
+      "slot-"+item.id,item.id===selectedSlot?"selected":"light");
+  }).join("");
+  return '<section class="inventory"><h3>物品欄 '+state.inventory.length+' / '+capacity()+'</h3><div class="inventory-grid">'+slots+
+    '</div><div class="row">'+btn("放回物品欄","put-away","light",!held)+btn("🗑 丟棄所選物品","discard","light warn",!held)+'</div></section>';
+}
+
+function kitchen(current,guided){
+  const station=rooms[room], held=chosenItem();
+  const directions=exits[room].map(([direction,arrow,target])=>{
+    const highlight=guided && current && !station.steps.includes(current) &&
       (rooms[target].steps.includes(current) || target==="assembly");
     return btn("<strong>"+arrow+"</strong><span>"+rooms[target].label+"</span>",
-      "room-"+target,"kitchen-arrow "+direction+(leadsToStep?" selected":" light"));
+      "room-"+target,"kitchen-arrow "+direction+(highlight?" selected":" light"));
   }).join("");
-  const buttons = station.steps.map((step,index)=>available.has(step)
-    ? btn(step,"work-"+index,guided && step===current?"selected":"light") : "").join("");
+  const buttons=station.steps.map((step,index)=>{
+    const relevant=held ? held.steps.includes(step) : step===current;
+    if(!relevant)return "";
+    return btn(step,"work-"+index,guided && step===current?"selected":"light",
+      step!==current || Boolean(held?.heat) || (!held && state.inventory.length>=capacity()));
+  }).join("");
+  const timed=room==="oven" || room==="grill";
+  const heating=state.inventory.find(item=>item.heat?.room===room);
+  const heat=timed?'<section class="heat"><h3>火候判定</h3><div class="heat-track" aria-hidden="true"><i class="heat-marker" style="left:'+
+    (heating?Math.min(100,heatProgress(heating,Date.now())*100):0)+'%"></i></div><p class="heat-legend">紅色 糟透 · 黃色 普通 · 綠色 完美</p>'+
+    (heating?btn("取出 "+menu[heating.recipe].name,"heat-stop"):'<p class="small">加熱後，等指標進入目標區再取出。</p>')+'</section>':"";
   return '<div class="kitchen-map">'+directions+'<section class="station kitchen-room"><h3><span aria-hidden="true">'+station.icon+
-    '</span>'+station.label+'</h3><div class="station-buttons">'+(buttons||'<span class="small">目前沒有可用工具或食材。</span>')+
-    '</div></section></div>';
+    '</span>'+station.label+'</h3><div class="station-buttons">'+(buttons||'<span class="small">目前品項在這一區沒有操作。</span>')+
+    '</div>'+heat+'</section></div>';
 }
-function game(){const nextTickets=state.tickets;if(!nextTickets.length)return settlement();if(!nextTickets[state.active] || state.tutorial)state.active=0;const t=nextTickets[state.active], current=t?.tasks[t.task], activeCount=Math.min(state.tutorial?1:3,nextTickets.length), guided=state.tutorial || prefs.hints;
-return '<div class="topline"><div><p class="eyebrow">第 '+state.day+' 天 · 營業中</p><h2>小食堂忙碌時光</h2></div><div class="stats"><span class="pill">待處理 '+nextTickets.length+' 張</span><span class="pill">今日 $'+state.earned+'</span><span class="pill">資金 $'+state.coins+'</span></div></div><div class="kitchen"><section class="card"><h3>顧客訂單 · 同時最多 '+activeCount+' 張</h3><p class="small">點選左側訂單，再依序完成備料與製作。</p><div class="queue">'+nextTickets.slice(0,activeCount).map((ticket,i)=>ticketCard(ticket,i)).join("")+'</div><div class="progress"><i style="width:'+Math.round((state.served+state.missed)/(state.served+state.missed+state.tickets.length)*100)+'%"></i></div><p class="small">今日顧客 '+(state.served+state.missed)+' / '+(state.served+state.missed+state.tickets.length)+' · 已完成 '+state.served+'</p>'+(state.tutorial?'<p class="note"><strong>教學</strong> 跟著亮起的箭頭與按鈕備餐，回到中央組合區後送出訂單。</p>':'')+'<div class="row actions">'+btn("送出這張訂單","serve","",!t||t.task<t.tasks.length||room!=="assembly")+btn("略過顧客","skip","light")+'</div></section><section class="card"><h3>調製台</h3><p class="recipe">'+(t?emojiItems(t.items):"今日訂單已完成")+'</p>'+(current?'<div class="current-task">下一步：'+current+'</div>':'<div class="current-task">'+(room==="assembly"?"餐點完成，可以送餐！":"餐點完成，請回組合區送餐。")+'</div>')+kitchen(current,guided)+'<p class="message" role="status">'+message+'</p></section></div>'}
-function settlement(){state.phase="summary";save();return '<section class="settle card"><p class="eyebrow">今日打烊</p><h2>第 '+state.day+' 天營業結算</h2><div class="settle-grid"><div>完成訂單<strong>'+state.served+'</strong></div><div>略過顧客<strong>'+state.missed+'</strong></div><div>本日營收<strong>$'+state.earned+'</strong></div></div><p class="small">目前資金 $'+state.coins+' · 設備與技能支出 $'+state.spent+'</p><div class="upgrades"><h3>技能訓練</h3>'+skills.map(s=>{const level=state.skills[s.id]||1,cost=s.cost[level-1],locked=!cost;return '<div class="skill"><strong>'+s.name+' · Lv.'+level+'</strong><span class="small">'+s.desc+'</span><div class="row"><span class="small">'+(locked?"已達最高等級":"升級費用 $"+cost)+'</span>'+btn(locked?"滿級":"升級","skill-"+s.id,"light",locked||state.coins<cost)+'</div></div>'}).join("")+'</div><h3>設備擴充</h3><div class="upgrades">'+equipment().map(e=>'<div class="upgrade"><div><strong>'+e.name+'</strong><div class="small">'+e.desc+'</div></div>'+btn(state.unlocked.includes(e.id)?"已解鎖":"購買 $"+e.cost,"buy-"+e.id,"light",state.unlocked.includes(e.id)||state.day<e.day||state.coins<e.cost)+'</div>').join("")+'</div><p class="message">'+message+'</p><div class="row actions">'+btn("開始第 "+(state.day+1)+" 天","next")+'</div></section>'}
+
+function game(){
+  const activeCount=Math.min(state.tutorial?1:3,state.tickets.length);
+  if(state.active>=activeCount)state.active=0;
+  const ticket=state.tickets[state.active], held=chosenItem();
+  const prepared=availableRecipes();
+  if(!prepared.includes(recipeId))recipeId=prepared[0];
+  const steps=tasksFor(menu[recipeId],state.skills);
+  const next=held?currentStep(held):steps[0];
+  const completed=state.served+state.missed, total=completed+state.tickets.length;
+  const options=prepared.map(id=>'<option value="'+id+'"'+(id===recipeId?" selected":"")+'>'+menu[id].name+'</option>').join("");
+  return '<div class="topline"><div><p class="eyebrow">第 '+state.day+' 天 · 營業中</p><h2>小食堂忙碌時光</h2></div>'+
+    '<div class="stats"><span class="pill">待處理 '+state.tickets.length+' 張</span><span class="pill">今日 $'+state.earned+
+    '</span><span class="pill">小費 $'+state.tips+'</span><span class="pill">資金 $'+state.coins+'</span></div></div>'+
+    '<div class="kitchen"><section class="card"><h3>顧客訂單</h3><p class="small">選顧客與物品欄成品，回組合區即可逐項送餐。</p>'+
+    '<div class="queue">'+state.tickets.slice(0,activeCount).map(ticketCard).join("")+'</div>'+
+    '<div class="progress"><i style="width:'+Math.round(completed/total*100)+'%"></i></div><p class="small">今日顧客 '+completed+
+    ' / '+total+' · 已完成 '+state.served+'</p>'+
+    (state.tutorial?'<p class="note"><strong>教學</strong> 選奶油吐司，跟著亮起的箭頭備餐。烤箱開始加熱後，等指標到綠區再取出。</p>':'')+
+    '<div class="row actions">'+btn("送出所選成品","serve","",room!=="assembly"||ticketMatch(ticket,held)<0)+
+    btn("略過顧客","skip","light")+'</div></section><section class="card"><h3>調理台</h3>'+
+    '<div class="recipe-picker"><label for="recipe">製作新品項</label><select id="recipe">'+options+'</select>'+
+    (!steps.length?btn("直接備妥","prepare","light",state.inventory.length>=capacity()):"")+'</div>'+
+    '<div class="current-task">'+(held?menu[held.recipe].name+" · "+(held.heat?"加熱中":ready(held)?"已備妥 · "+qualityLabels[held.quality]:"下一步 "+next):
+      next?"首個步驟 "+next:"已可直接備妥")+'</div>'+
+    kitchen(next,!held?.heat && (state.tutorial || prefs.hints))+inventoryView()+'<p class="message" role="status">'+message+'</p></section></div>';
+}
+
+function createItem(){
+  if(state.inventory.length>=capacity())return null;
+  const item={id:state.nextItemId++,recipe:recipeId,steps:tasksFor(menu[recipeId],state.skills),step:0,quality:1};
+  state.inventory.push(item);
+  selectedSlot=item.id;
+  return item;
+}
+
+function work(index){
+  const action=rooms[room].steps[index];
+  let item=chosenItem();
+  const expected=item?currentStep(item):tasksFor(menu[recipeId],state.skills)[0];
+  if(!action || action!==expected || item?.heat)return;
+  if(heatDurations[action] && state.inventory.some(entry=>entry.heat?.room===room)){
+    message="這台設備正在加熱，先取出目前的餐點。";
+    return;
+  }
+  item ??= createItem();
+  if(!item)return;
+  if(heatDurations[action]){
+    item.heat={room,start:Date.now(),duration:heatDurations[action]};
+    message="開始"+action+"。";
+  }else{
+    item.step++;
+    message=ready(item)?"已備妥，可以留在物品欄或送餐。":"完成「"+action+"」。";
+  }
+  save();
+}
+
+function heatProgress(item,now){return (now-item.heat.start)/item.heat.duration}
+function finishHeat(item,now){
+  const progress=heatProgress(item,now);
+  item.quality=progress>=.52 && progress<=.70 ? 2 : progress>=.35 && progress<=.86 ? 1 : 0;
+  delete item.heat;
+  item.step++;
+  message=menu[item.recipe].name+"的火候："+qualityLabels[item.quality]+"。";
+  save();
+}
+function updateHeat(){
+  const now=Date.now();
+  let expired=false;
+  for(const item of state.inventory){
+    if(item.heat && heatProgress(item,now)>=1){finishHeat(item,now);expired=true}
+  }
+  if(expired){render();return}
+  const heating=state.inventory.find(item=>item.heat?.room===room);
+  const marker=app.querySelector(".heat-marker");
+  if(heating && marker)marker.style.left=Math.max(0,Math.min(100,heatProgress(heating,now)*100))+"%";
+}
+
+function settlement(){state.phase="summary";save();return '<section class="settle card"><p class="eyebrow">今日打烊</p><h2>第 '+state.day+' 天營業結算</h2><div class="settle-grid"><div>完成訂單<strong>'+state.served+'</strong></div><div>略過顧客<strong>'+state.missed+'</strong></div><div>本日營收<strong>$'+state.earned+'</strong></div></div><p class="small">其中小費 $'+state.tips+'</p><p class="small">目前資金 $'+state.coins+' · 設備與技能支出 $'+state.spent+'</p><div class="upgrades"><h3>技能訓練</h3>'+skills.map(s=>{const level=state.skills[s.id]||1,cost=s.cost[level-1],locked=!cost;return '<div class="skill"><strong>'+s.name+' · Lv.'+level+'</strong><span class="small">'+s.desc+'</span><div class="row"><span class="small">'+(locked?"已達最高等級":"升級費用 $"+cost)+'</span>'+btn(locked?"滿級":"升級","skill-"+s.id,"light",locked||state.coins<cost)+'</div></div>'}).join("")+'</div><h3>設備擴充</h3><div class="upgrades">'+equipment().map(e=>'<div class="upgrade"><div><strong>'+e.name+'</strong><div class="small">'+e.desc+'</div></div>'+btn(state.unlocked.includes(e.id)?"已解鎖":"購買 $"+e.cost,"buy-"+e.id,"light",state.unlocked.includes(e.id)||state.day<e.day||state.coins<e.cost)+'</div>').join("")+'</div><p class="message">'+message+'</p><div class="row actions">'+btn("開始第 "+(state.day+1)+" 天","next")+'</div></section>'}
 function equipment(){return [{id:"croissant",name:"可頌烤箱",desc:"解鎖可頌與泡芙",cost:130,day:1},{id:"tea",name:"茶飲沖泡台",desc:"解鎖綠茶與奶茶",cost:100,day:1},{id:"addons",name:"備料冷藏櫃",desc:"解鎖蛋、生菜、番茄與果醬",cost:140,day:1},{id:"fryer",name:"雙槽炸爐",desc:"解鎖薯條與雞塊",cost:210,day:2},{id:"espresso",name:"義式咖啡機",desc:"解鎖手沖咖啡與拿鐵",cost:220,day:2},{id:"grill",name:"平面煎台",desc:"解鎖肉餅與特調醬料",cost:180,day:2}]}
-function render(){nav.innerHTML=scene==="home"?"":btn("首頁","home","light")+btn("音樂 "+(prefs.music?"♪":"×"),"music","light");app.innerHTML=scene==="home"?home():scene==="settings"?settings():state?.phase==="summary"?settlement():game()}
-function finishTicket(done){const ticket=state.tickets[state.active];if(done){const tip=Math.floor(ticket.price*(state.skills.service-1)*.04);state.earned+=ticket.price+tip;state.coins+=ticket.price+tip;state.served++}else state.missed++;state.tickets.splice(state.active,1);state.active=Math.min(state.active,state.tickets.length-1);if(state.active<0)state.active=0;if(!state.tickets.length)state.phase="summary";state.tutorial=false}
-function unlockMenu(id){return state.unlocked.includes(id)}
+function render(){
+  const running=scene==="game" && state?.phase==="service" && state.inventory.some(item=>item.heat);
+  if(running && heatTimer===null)heatTimer=setInterval(updateHeat,32);
+  if(!running && heatTimer!==null){clearInterval(heatTimer);heatTimer=null}
+  nav.innerHTML=scene==="home"?"":btn("首頁","home","light")+btn("音樂 "+(prefs.music?"♪":"×"),"music","light");app.innerHTML=scene==="home"?home():scene==="settings"?settings():state?.phase==="summary"?settlement():game()}
+function deliver(){
+  const ticket=state.tickets[state.active], item=chosenItem(), index=ticketMatch(ticket,item);
+  if(index<0)return;
+  ticket.delivered[index]=item.quality;
+  state.inventory=state.inventory.filter(entry=>entry.id!==item.id);
+  selectedSlot=null;
+  message=menu[item.recipe].name+" 已送給 "+ticket.name+"。";
+  if(ticket.delivered.every(quality=>quality!==null))finishTicket(true);
+  save();
+}
+function finishTicket(done){
+  const ticket=state.tickets[state.active];
+  if(done){
+    const qualityTip=ticket.delivered.reduce((sum,quality,index)=>
+      sum+Math.floor(menu[ticket.items[index]].price*[0,.08,.20][quality]),0);
+    const tip=qualityTip+Math.floor(ticket.price*(state.skills.service-1)*.04);
+    state.tips+=tip;
+    state.earned+=ticket.price+tip;
+    state.coins+=ticket.price+tip;
+    state.served++;
+    message=ticket.name+" 的訂單已完成"+(tip?"，收到 $"+tip+" 小費。":"。");
+  }else state.missed++;
+  state.tickets.splice(state.active,1);
+  state.active=Math.max(0,Math.min(state.active,state.tickets.length-1));
+  if(!state.tickets.length)state.phase="summary";
+  state.tutorial=false;
+}
 const unlockMap={croissant:["croissant","cream puff"],tea:["greentea","milktea"],addons:["egg","tomato","lettuce","jamtoast","jam"],fryer:["fries","nuggets"],espresso:["coffee","latte"],grill:["patty","sauce"]};
 document.addEventListener("click",ev=>{const ticketEl=ev.target.closest("[data-ticket]");if(ticketEl){state.active=Number(ticketEl.dataset.ticket);message="";render();return}const b=ev.target.closest("[data-action]");if(!b||b.disabled)return;const a=b.dataset.action;message="";
 if(a==="home")scene="home";
@@ -129,30 +317,45 @@ else if(a==="settings")scene="settings";
 else if(a==="music"){prefs.music=!prefs.music;savePrefs();if(prefs.music)startMusic();else stopMusic()}
 else if(a==="hints"){prefs.hints=!prefs.hints;savePrefs()}
 else if(a==="delete"){if(confirm("刪除食堂存檔，從第一天重新開始？"))clearSave()}
-else if(a==="play"){if(!state)state=beginDay(1,0,["toast","blacktea"],{prep:1,craft:1,service:1});scene="game";room="assembly";save();if(prefs.music)startMusic()}
+else if(a==="play"){if(!state)state=beginDay(1,0,["toast","blacktea"],{prep:1,craft:1,service:1});scene="game";room="assembly";selectedSlot=null;save();if(prefs.music)startMusic()}
 else if(a.startsWith("room-")&&scene==="game"&&state?.phase==="service"){
   const target=a.slice(5);
   if(exits[room].some(([, , destination])=>destination===target))room=target;
 }
-else if(a.startsWith("work-")&&state?.phase==="service"){const actionName=rooms[room].steps[Number(a.slice(5))], t=state.tickets[state.active], expected=t?.tasks[t.task];if(actionName && actionName===expected){t.task++;message="完成「"+actionName+"」。";save()}else message="訂單的下一步是「"+(expected||"送出餐點")+"」。"}
-else if(a==="serve"&&state?.phase==="service"&&room==="assembly"){
-  const ticket=state.tickets[state.active];
-  if(ticket && ticket.task>=ticket.tasks.length){finishTicket(true);save()}
+else if(scene==="game"&&state?.phase==="service"&&a.startsWith("slot-")){
+  const id=Number(a.slice(5));
+  selectedSlot=selectedSlot===id?null:id;
 }
+else if(scene==="game"&&state?.phase==="service"&&a.startsWith("work-"))work(Number(a.slice(5)));
+else if(a==="prepare"&&state?.phase==="service"&&!tasksFor(menu[recipeId],state.skills).length){if(createItem())save()}
+else if(a==="heat-stop"&&state?.phase==="service"){
+  const item=state.inventory.find(entry=>entry.heat?.room===room);
+  if(item)finishHeat(item,Date.now());
+}
+else if(a==="put-away")selectedSlot=null;
+else if(a==="discard"&&state?.phase==="service"){
+  const item=chosenItem();
+  if(item){state.inventory=state.inventory.filter(entry=>entry!==item);selectedSlot=null;message="已丟棄 "+menu[item.recipe].name+"。";save()}
+}
+else if(a==="serve"&&state?.phase==="service"&&room==="assembly")deliver();
 else if(a==="skip"&&state?.phase==="service"){finishTicket(false);save()}
-else if(a==="next"&&state?.phase==="summary"){state=beginDay(state.day+1,state.coins,state.unlocked,state.skills);scene="game";room="assembly";save()}
+else if(a==="next"&&state?.phase==="summary"){const inventory=state.inventory,nextItemId=state.nextItemId;
+  state=beginDay(state.day+1,state.coins,state.unlocked,state.skills);
+  state.inventory=inventory;
+  state.nextItemId=nextItemId;
+  scene="game";room="assembly";selectedSlot=null;save()}
 else if(a.startsWith("buy-")&&state?.phase==="summary"){const item=equipment().find(x=>"buy-"+x.id===a);if(item&&state.day>=item.day&&state.coins>=item.cost&&!state.unlocked.includes(item.id)){state.coins-=item.cost;state.spent+=item.cost;state.unlocked.push(item.id);(unlockMap[item.id]||[]).forEach(id=>{if(!state.unlocked.includes(id))state.unlocked.push(id)});message=item.name+" 已解鎖。";save()}}
-else if(a.startsWith("skill-")&&state?.phase==="summary"){const s=skills.find(x=>"skill-"+x.id===a),level=state.skills[s?.id]||1,cost=s?.cost[level-1];if(s&&cost&&state.coins>=cost){state.coins-=cost;state.spent+=cost;state.skills[s.id]++;message=s.name+" 提升至 Lv."+state.skills[s.id]+"。";save()}}
+else if(a.startsWith("skill-")&&state?.phase==="summary"){const s=skills.find(x=>"skill-"+x.id===a),level=state.skills[s?.id]||1,cost=s?.cost[level-1];if(s&&cost&&state.coins>=cost){state.coins-=cost;state.spent+=cost;state.skills[s.id]=level+1;message=s.name+" 提升至 Lv."+state.skills[s.id]+"。";save()}}
 render()});
-document.addEventListener("keydown",ev=>{const el=ev.target.closest?.("[data-ticket]");if(el&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();state.active=Number(el.dataset.ticket);render()}});
+document.addEventListener("change",event=>{
+  if(event.target.id!=="recipe")return;
+  recipeId=event.target.value;
+  selectedSlot=null;
+  message="";
+  render();
+  document.getElementById("recipe")?.focus();
+});
 function startMusic(){if(!prefs.music||musicTimer)return;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;try{audio=audio||new Ctx();audio.resume();const scale=[261.63,293.66,329.63,392,440,523.25];let n=0;function note(){if(!audio||audio.state!=="running")return;const now=audio.currentTime,bar=n%16,root=[0,3,4,1][Math.floor(bar/4)],degree=[0,2,4,2,1,3,5,3][bar%8],freq=scale[(degree+root)%scale.length];const osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.04);gain.gain.exponentialRampToValueAtTime(.0001,now+.8);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.82);if(bar%4===0){const bass=audio.createOscillator(),bg=audio.createGain();bass.type="triangle";bass.frequency.value=scale[root]*.5;bg.gain.setValueAtTime(.0001,now);bg.gain.exponentialRampToValueAtTime(.018,now+.06);bg.gain.exponentialRampToValueAtTime(.0001,now+1.4);bass.connect(bg);bg.connect(audio.destination);bass.start(now);bass.stop(now+1.45)}n++}note();musicTimer=setInterval(note,620)}catch{}}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(audio)audio.suspend()}
 render();
 </script></body></html>
-
-
-
-
-
-
-
